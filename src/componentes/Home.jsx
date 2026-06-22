@@ -1,6 +1,6 @@
 const Home = () => (
     <div>
-        <h1>eShop - LPBD</h1>
+        <h1>Benny Games - LPBD</h1>
     </div>
 );
 export default Home;

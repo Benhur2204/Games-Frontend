@@ -7,27 +7,27 @@ function Produto() {
     const [alerta, setAlerta] = useState({ status: "", message: "" });
     const [editar, setEditar] = useState(false);
     const [objeto, setObjeto] = useState({
-        "codigo": "", "nome": "", "descricao": "",
-        "quantidade_estoque": "", "valor": "", "data_cadastro": ""
+        "cadastro": "", "marca": "", "modelo": "",
+        "quantidade": "", "valor": "", "data_entrada": ""
     });
 
     const novoObjeto = () => {
         setEditar(false);
         setAlerta({ status: "", message: "" });
         setObjeto({
-            "codigo": 0,
-            "nome": "",
-            "descricao": "",
-            "quantidade_estoque": "",
+            "cadastro": 0,
+            "marca": "",
+            "modelo": "",
+            "quantidade": "",
             "valor": "",
-            "data_cadastro": new Date().toISOString().slice(0, 10)
+            "data_entrada": new Date().toISOString().slice(0, 10)
         });
     }
 
-    const editarObjeto = async codigo => {
+    const editarObjeto = async cadastro => {
         setEditar(true);
         setAlerta({ status: "", message: "" });
-        await fetch(`http://localhost:3002/produtos/${codigo}`)
+        await fetch(`http://localhost:3002/video_games/${cadastro}`)
             .then(response => response.json())
             .then(data => setObjeto(data))
             .catch(err => console.log(err));
@@ -37,14 +37,14 @@ function Produto() {
         e.preventDefault();
         const metodo = editar ? "PUT" : "POST";
         try {
-            await fetch(`http://localhost:3002/produtos`, {
+            await fetch(`http://localhost:3002/video_games`, {
                 method: metodo,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(objeto),
             }).then(response => response.json())
                 .then(json => {
                     setAlerta({ status: json.status, message: json.message });
-                    setObjeto(json.objeto);
+                    setObjeto(json.objeto)
                     if (!editar) {
                         setEditar(true);
                     }
@@ -62,7 +62,7 @@ function Produto() {
     }
 
     const recuperaProdutos = async () => {
-        await fetch(`http://localhost:3002/produtos`)
+        await fetch(`http://localhost:3002/video_games`)
             .then(response => response.json())
             .then(data => setListaObjetos(data))
             .catch(err => console.log('Erro: ' + err))
@@ -76,7 +76,7 @@ function Produto() {
     const remover = async objeto => {
         if (window.confirm('Deseja remover este objeto?')) {
             try {
-                await fetch(`http://localhost:3002/produtos/${objeto.codigo}`,
+                await fetch(`http://localhost:3002/video_games/${objeto.cadastro}`,
                     { method: "DELETE" })
                     .then(response => response.json())
                     .then(json => setAlerta({ status: json.status, message: json.message }))
@@ -89,7 +89,7 @@ function Produto() {
     return (
         <>
             <div style={{ padding: '20px' }}>
-                <h1>Produtos</h1>
+                <h1>Vídeo Games</h1>
                 <Alerta alerta={alerta} />
                 {listaObjetos.length === 0 && <h1>Nenhum produto</h1>}
                 {listaObjetos.length > 0 && (
@@ -103,33 +103,33 @@ function Produto() {
                                 <tr>
                                     <th scope="col"
                                         style={{ textAlign: 'center' }}>Ações</th>
-                                    <th scope="col">Código</th>
-                                    <th scope="col">Nome</th>
-                                    <th scope="col">Descrição</th>
-                                    <th scope="col">Estoque</th>
+                                    <th scope="col">Cadastro</th>
+                                    <th scope="col">Marca</th>
+                                    <th scope="col">Modelo</th>
+                                    <th scope="col">Quantidade Disponível</th>
                                     <th scope="col">Valor</th>
-                                    <th scope="col">Data Cadastro</th>
+                                    <th scope="col">Data Entrada</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {listaObjetos.map(objeto => (
-                                    <tr key={objeto.codigo}>
+                                    <tr key={objeto.cadastro}>
                                         <td align="center">
                                             <button className="btn btn-info"
                                                 data-bs-toggle="modal" data-bs-target="#modalEdicao"
-                                                onClick={() => editarObjeto(objeto.codigo)}>
+                                                onClick={() => editarObjeto(objeto.cadastro)}>
                                                 <i className="bi bi-pencil-square"></i>
                                             </button>
                                             <button className="btn btn-danger" title="Remover" onClick={() => { remover(objeto) }}>
                                                 <i className="bi bi-trash"></i>
                                             </button>
                                         </td>
-                                        <th scope="row">{objeto.codigo}</th>
-                                        <td>{objeto.nome}</td>
-                                        <td>{objeto.descricao}</td>
-                                        <td>{objeto.quantidade_estoque}</td>
+                                        <th scope="row">{objeto.cadastro}</th>
+                                        <td>{objeto.marca}</td>
+                                        <td>{objeto.modelo}</td>
+                                        <td>{objeto.quantidade}</td>
                                         <td>{objeto.valor}</td>
-                                        <td>{objeto.data_cadastro}</td>
+                                        <td>{objeto.data_entrada}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -138,64 +138,64 @@ function Produto() {
                             <div className="modal-dialog">
                                 <div className="modal-content">
                                     <div className="modal-header">
-                                        <h5 className="modal-title" id="exampleModalLabel">Produto</h5>
+                                        <h5 className="modal-title" id="exampleModalLabel">Consoles</h5>
                                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <form id="formulario" onSubmit={acaoCadastrar}>
                                         <div className="modal-body">
                                             <Alerta alerta={alerta} />
                                             <div className="form-group">
-                                                <label htmlFor="txtCodido" className="form-label">
-                                                    Código
+                                                <label htmlFor="txtCadastro" className="form-label">
+                                                    Cadastro
                                                 </label>
                                                 <input
                                                     type="text"
                                                     readOnly
                                                     className="form-control"
-                                                    id="txtCodido"
-                                                    name="codigo"
-                                                    value={objeto.codigo}
+                                                    id="txtCadastro"
+                                                    name="cadastro"
+                                                    value={objeto.cadastro}
                                                     onChange={handleChange}
                                                 />
                                             </div>
                                             <div className="form-group">
                                                 <label htmlFor="txtNome" className="form-label">
-                                                    Nome
+                                                    Marca
                                                 </label>
                                                 <input
                                                     type="text"
                                                     className="form-control"
                                                     id="txtNome"
-                                                    name="nome"
-                                                    value={objeto.nome}
+                                                    name="marca"
+                                                    value={objeto.marca}
                                                     onChange={handleChange}
                                                     required
                                                 />
                                             </div>
                                             <div className="form-group">
                                                 <label htmlFor="txtDescricao" className="form-label">
-                                                    Descrição
+                                                    Modelo
                                                 </label>
                                                 <input
                                                     type="text"
                                                     className="form-control"
                                                     id="txtDescricao"
-                                                    name="descricao"
-                                                    value={objeto.descricao}
+                                                    name="modelo"
+                                                    value={objeto.modelo}
                                                     onChange={handleChange}
                                                     required
                                                 />
                                             </div>
                                             <div className="form-group">
                                                 <label htmlFor="txtEstoque" className="form-label">
-                                                    Estoque
+                                                    Quantidade Disponível
                                                 </label>
                                                 <input
                                                     type="number"
                                                     className="form-control"
                                                     id="txtEstoque"
-                                                    name="quantidade_estoque"
-                                                    value={objeto.quantidade_estoque}
+                                                    name="quantidade"
+                                                    value={objeto.quantidade}
                                                     onChange={handleChange}
                                                     required
                                                 />
@@ -216,14 +216,14 @@ function Produto() {
                                             </div>
                                             <div className="form-group">
                                                 <label htmlFor="txtDataCadastro" className="form-label">
-                                                    Data de cadastro
+                                                    Data de Entrada
                                                 </label>
                                                 <input
                                                     type="date"
                                                     className="form-control"
                                                     id="txtDataCadastro"
-                                                    name="data_cadastro"
-                                                    value={objeto.data_cadastro}
+                                                    name="data_entrada"
+                                                    value={objeto.data_entrada}
                                                     onChange={handleChange}
                                                     required
                                                 />
